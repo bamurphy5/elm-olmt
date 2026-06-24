@@ -672,6 +672,12 @@ class ELMcase():
             self.nopftdyn = True
     if (domainfile == '' and makedomain):
       self.makepointdata(self.domain_global)
+    elif (domainfile != '' and makedomain):
+       # User provided domain file — still need to read mask_grid
+       from netCDF4 import Dataset
+       mydata = Dataset(domainfile, 'r')
+       self.mask_grid = mydata['mask'][:].copy()
+       mydata.close()
     if (surffile == '' and makesurfdat):
       self.makepointdata(self.surfdata_global, pft=pft)
     if (pftdynfile == '' and makepftdyn and not (self.nopftdyn)):
