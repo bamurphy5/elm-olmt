@@ -842,6 +842,14 @@ class ELMcase():
     #  xval = '-maxpft '+str(options.maxpatch_pft)+' '+xval
     #  os.system("./xmlchange CLM_BLDNML_OPTS = '" + xval + "'")
 
+    #BAM: user-defined PFT code block for new elm-olmt approach
+    maxpatch_pft = self.case_options.get('maxpatch_pft', 17)
+    if int(maxpatch_pft) != 17:
+        print('Resetting maxpatch_pft to ' + str(maxpatch_pft))
+        xval = subprocess.check_output(['./xmlquery', '--value', 'ELM_BLDNML_OPTS'],cwd=self.casedir).decode('utf-8').strip()
+        xval = '-maxpft ' + str(maxpatch_pft) + ' ' + xval
+        subprocess.check_call("./xmlchange ELM_BLDNML_OPTS='" + xval + "'",cwd=self.casedir, shell=True)
+
     # for spinup and transient runs, PIO_TYPENAME is pnetcdf, which now not works well
     if('mac' in self.machine or 'cades' in self.machine or 'linux' in self.machine): 
       self.xmlchange('PIO_TYPENAME',value='netcdf')
@@ -947,7 +955,7 @@ class ELMcase():
     #Excluded keys in case_options that are not namelist options (handled elsewhere)
     keys_exclude = ['suffix','surffile','domainfile','pftdynfile','paramfile','fates_paramfile', \
             'humhol','metdir','surffile_global','pftdynfile_global','domainfile_global', \
-              'fsurdat', 'flanduse_timeseries', 'fatmlndfrac', 'variable', 'name', 'nyears']
+              'fsurdat', 'flanduse_timeseries', 'fatmlndfrac', 'variable', 'name', 'nyears', 'maxpatch_pft']
     #Custom namelist options
     for key in self.case_options.keys():
         if (not key in keys_exclude and not 'restart_' in key):
